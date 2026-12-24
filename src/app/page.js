@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MotionConfig, motion } from "framer-motion";
+import EcoVisualFrame from "@/components/EcoVisualFrame";
 import {
   ArrowRight,
   Building2,
@@ -82,17 +83,8 @@ export default function HomePage() {
     <MotionConfig reducedMotion="user">
       <div className="flex-1 bg-[#FAF9F6] text-[#1E293B]">
         {/* Hero Section */}
-        <section className="relative overflow-hidden border-b border-[#1B4332]/10 bg-[#FAF9F6]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#40916C]/10 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-[#D97706]/10 blur-3xl"
-          />
-
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8 lg:py-24">
+        <section className="border-b border-[#1B4332]/10 bg-[#FAF9F6]">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-start lg:px-8 lg:py-24">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -156,50 +148,59 @@ export default function HomePage() {
               </ul>
             </motion.div>
 
-            {/* Hero Feature Summary Card */}
+            {/* Hero Visual & Feature Summary Card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}
-              className="lg:col-span-5"
+              className="space-y-4 lg:col-span-5"
             >
-              <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-6 shadow-sm sm:p-8">
-                <div className="flex items-center justify-between gap-3 border-b border-[#1B4332]/10 pb-5">
+              <EcoVisualFrame
+                src="https://images.pexels.com/photos/4740529/pexels-photo-4740529.jpeg?auto=compress&cs=tinysrgb&w=1400"
+                alt="Sunlit, plant-filled modern Minneapolis living room cleaned with non-toxic eco products"
+                ratio="wide"
+                priority
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="aspect-auto h-[210px] w-full"
+              />
+
+              <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-5 shadow-sm sm:p-6">
+                <div className="flex items-center justify-between gap-3 border-b border-[#1B4332]/10 pb-3.5">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#40916C]">
                       Minneapolis Eco Standard
                     </p>
                     <p
                       style={HEADING_FONT}
-                      className="mt-1 text-xl font-bold text-[#1B4332]"
+                      className="mt-0.5 text-lg font-bold text-[#1B4332]"
                     >
                       Every Visit Includes
                     </p>
                   </div>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FAF9F6]">
-                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-[#FAF9F6]">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
 
-                <ul className="mt-6 space-y-4">
+                <ul className="mt-4 space-y-2.5">
                   {[
                     "EPA Safer Choice–aligned, biodegradable solutions",
                     "Sealed true-HEPA vacuums & color-coded microfiber",
                     "Vetted, background-checked local cleaning pros",
                     "24-hour Sparkle Promise if anything feels missed",
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-sm">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#40916C]/20 text-[#1B4332]">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#40916C]/20 text-[#1B4332]">
+                        <Check className="h-3 w-3" aria-hidden="true" />
                       </span>
                       <span className="text-[#1E293B]/90">{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-7 flex items-center justify-between rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] px-4 py-3.5">
+                <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] px-4 py-3">
                   <div>
-                    <p className="text-xs font-medium text-[#1E293B]/70">
+                    <p className="text-[11px] font-medium text-[#1E293B]/70">
                       New Client Seasonal Offer
                     </p>
                     <p className="text-sm font-bold text-[#1B4332]">

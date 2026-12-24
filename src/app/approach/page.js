@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EcoVisualFrame from "@/components/EcoVisualFrame";
 import {
   ArrowRight,
   Ban,
@@ -86,8 +87,8 @@ export default function ApproachPage() {
     <div className="flex-1 bg-[#FAF9F6] text-[#1E293B]">
       {/* Page Hero */}
       <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332]">
               <Sprout className="h-3.5 w-3.5 text-[#40916C]" aria-hidden="true" />
               <span>Our Eco Standards</span>
@@ -122,6 +123,20 @@ export default function ApproachPage() {
                 <span>Ask About Our Products</span>
               </Link>
             </div>
+          </div>
+
+          <div className="space-y-2.5 lg:col-span-5">
+            <EcoVisualFrame
+              src="https://images.pexels.com/photos/4440527/pexels-photo-4440527.jpeg?auto=compress&cs=tinysrgb&w=1200&h=750&fit=crop"
+              alt="Folded color-coded reusable microfiber cleaning cloths and sponge prepared on a clean marble surface"
+              ratio="wide"
+              priority
+              sizes="(max-width: 1024px) 100vw, 42vw"
+            />
+            <p className="text-xs font-medium text-[#1B4332]/80">
+              Color-coded reusable cloths &amp; plant-powered supplies prepared
+              fresh for every Minneapolis visit.
+            </p>
           </div>
         </div>
       </section>

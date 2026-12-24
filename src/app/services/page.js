@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import EcoVisualFrame from "@/components/EcoVisualFrame";
 import {
   ArrowRight,
   Building2,
@@ -17,6 +18,21 @@ import {
 import { BUSINESS_INFO, FREQUENCIES, SERVICES } from "@/data/cleaningData";
 
 const CATEGORIES = ["All", "Residential", "Commercial"];
+
+const CATEGORY_VISUALS = {
+  Residential: {
+    src: "https://images.unsplash.com/photo-1588854337236-6889d631faa8?auto=format&fit=crop&w=1200&q=80",
+    alt: "Bright residential kitchen and living space cleaned with plant-powered products",
+    label: "Residential Homes",
+    icon: Home,
+  },
+  Commercial: {
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80",
+    alt: "Modern commercial office and studio workspace maintained with low-VOC eco care",
+    label: "Commercial Offices",
+    icon: Building2,
+  },
+};
 
 const HEADING_FONT = {
   fontFamily: "var(--font-plus-jakarta-sans), sans-serif",
@@ -39,12 +55,15 @@ export default function ServicesPage() {
     Commercial: SERVICES.filter((s) => s.category === "Commercial").length,
   };
 
+  const activeVisual = CATEGORY_VISUALS[selectedCategory] || null;
+  const VisualIcon = activeVisual?.icon || null;
+
   return (
     <div className="flex-1 bg-[#FAF9F6] text-[#1E293B]">
       {/* Page Hero */}
       <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:px-8">
+          <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332]">
               <Sprout className="h-3.5 w-3.5 text-[#40916C]" aria-hidden="true" />
               <span>Eco Cleaning Services</span>
@@ -79,6 +98,20 @@ export default function ServicesPage() {
                 <span>Book a Cleaning</span>
               </Link>
             </div>
+          </div>
+
+          <div className="space-y-2.5 lg:col-span-5">
+            <EcoVisualFrame
+              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=80"
+              alt="Sunlit modern Minneapolis home interior with natural light, indoor plants, and clean living spaces"
+              ratio="wide"
+              priority
+              sizes="(max-width: 1024px) 100vw, 42vw"
+            />
+            <p className="text-xs font-medium text-[#1B4332]/80">
+              Non-toxic, plant-powered eco care for {BUSINESS_INFO.city} homes
+              and workspaces.
+            </p>
           </div>
         </div>
       </section>
@@ -229,6 +262,27 @@ export default function ServicesPage() {
                 </article>
               );
             })}
+
+            {activeVisual && VisualIcon && (
+              <aside className="flex h-full flex-col justify-between rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 shadow-sm sm:p-8">
+                <EcoVisualFrame
+                  src={activeVisual.src}
+                  alt={activeVisual.alt}
+                  ratio="card"
+                  className="w-full flex-1 min-h-[240px] aspect-auto"
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                />
+                <div className="mt-6 border-t border-[#1B4332]/10 pt-5">
+                  <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#1B4332]">
+                    <VisualIcon
+                      className="h-4 w-4 text-[#40916C]"
+                      aria-hidden="true"
+                    />
+                    <span>{activeVisual.label}</span>
+                  </p>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       </section>
