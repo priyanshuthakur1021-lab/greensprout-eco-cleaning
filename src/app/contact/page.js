@@ -16,7 +16,17 @@ import {
   Sprout,
   User,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
+import EcoVisualFrame from "@/components/EcoVisualFrame";
+import { FadeIn, HeroMount } from "@/components/MotionStagger";
 import { BUSINESS_INFO } from "@/data/cleaningData";
+
+let ticketSequence = 482300;
+
+function nextTicketReference() {
+  ticketSequence += 1;
+  return `GSC-${ticketSequence}`;
+}
 
 const INQUIRY_TOPICS = [
   "General Question",
@@ -31,10 +41,10 @@ const HEADING_FONT = {
 };
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-[#52B788] dark:focus-visible:ring-offset-[#0F1A14]";
 
 const INPUT_CLASS =
-  "mt-1.5 w-full rounded-xl border border-[#1B4332]/20 bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1E293B] placeholder:text-[#1E293B]/45 focus:border-[#40916C] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30";
+  "mt-1.5 w-full rounded-xl border border-[#1B4332]/20 bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1E293B] placeholder:text-[#1E293B]/45 focus:border-[#40916C] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30 dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:placeholder:text-[#9DB5A6] dark:focus:border-[#52B788]";
 
 export default function ContactPage() {
   const [formState, setFormState] = useState({
@@ -53,7 +63,7 @@ export default function ContactPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
     setSubmittedInquiry({
-      ticketId: `GSC-${String(Date.now()).slice(-6)}`,
+      ticketId: nextTicketReference(),
       ...formState,
     });
   };
@@ -70,30 +80,31 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="flex-1 bg-[#FAF9F6] text-[#1E293B]">
+    <MotionConfig reducedMotion="user">
+    <div className="flex-1 bg-[#FAF9F6] text-[#1E293B] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
       {/* Page Header */}
-      <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-12 sm:py-16">
+      <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-12 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332]">
+          <HeroMount className="max-w-3xl">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#52B788]">
               <MessageSquare
-                className="h-3.5 w-3.5 text-[#40916C]"
+                className="h-3.5 w-3.5 text-[#40916C] dark:text-[#52B788]"
                 aria-hidden="true"
               />
               <span>Get in Touch</span>
             </p>
             <h1
               style={HEADING_FONT}
-              className="mt-4 text-4xl font-extrabold tracking-tight text-[#1B4332] sm:text-5xl"
+              className="mt-4 text-4xl font-extrabold tracking-tight text-[#1B4332] dark:text-[#E8F3EC] sm:text-5xl"
             >
               Contact {BUSINESS_INFO.name}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#1E293B]/80 sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[#1E293B]/80 dark:text-[#C5D6CB] sm:text-lg">
               Have a question about our plant-powered ingredients, commercial
               schedules, or neighborhood availability in {BUSINESS_INFO.city}?
               Reach out to {BUSINESS_INFO.contactPerson} and our local team.
             </p>
-          </div>
+          </HeroMount>
         </div>
       </section>
 
@@ -103,30 +114,30 @@ export default function ContactPage() {
           {/* Inquiry Form / Confirmation */}
           <div className="lg:col-span-7">
             {submittedInquiry ? (
-              <div className="rounded-3xl border border-[#40916C]/30 bg-[#F1F5F2] p-7 shadow-sm sm:p-10">
+              <div className="rounded-3xl border border-[#40916C]/30 bg-[#F1F5F2] p-7 shadow-sm dark:border-[#52B788]/30 dark:bg-[#16261D] sm:p-10">
                 <div className="flex items-start gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FAF9F6]">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FAF9F6] dark:bg-[#40916C]">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#40916C] dark:text-[#52B788]">
                       Message Received • {submittedInquiry.ticketId}
                     </p>
                     <h2
                       style={HEADING_FONT}
-                      className="mt-1 text-2xl font-bold text-[#1B4332]"
+                      className="mt-1 text-2xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Thank You, {submittedInquiry.fullName}!
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#1E293B]/80">
+                    <p className="mt-2 text-sm leading-relaxed text-[#1E293B]/80 dark:text-[#C5D6CB]">
                       Your message regarding{" "}
-                      <span className="font-semibold text-[#1B4332]">
+                      <span className="font-semibold text-[#1B4332] dark:text-[#E8F3EC]">
                         {submittedInquiry.topic}
                       </span>{" "}
                       has been sent to {BUSINESS_INFO.contactPerson} and our
                       Minneapolis team. We reply to all inquiries within one
                       business day at{" "}
-                      <span className="font-semibold text-[#1B4332]">
+                      <span className="font-semibold text-[#1B4332] dark:text-[#E8F3EC]">
                         {submittedInquiry.email}
                       </span>
                       .
@@ -134,11 +145,11 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] p-5 text-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1E293B]/60">
+                <div className="mt-6 rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] p-5 text-sm dark:border-[#52B788]/20 dark:bg-[#13221A]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                     Your Message
                   </span>
-                  <p className="mt-2 leading-relaxed text-[#1E293B]/85">
+                  <p className="mt-2 leading-relaxed text-[#1E293B]/85 dark:text-[#E8F3EC]/90">
                     {submittedInquiry.message}
                   </p>
                 </div>
@@ -147,14 +158,14 @@ export default function ContactPage() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-6 py-3 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#40916C] ${FOCUS_RING}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-6 py-3 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#40916C] dark:bg-[#40916C] dark:hover:bg-[#52B788] ${FOCUS_RING}`}
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>Send Another Inquiry</span>
                   </button>
                   <Link
                     href="/quote"
-                    className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#40916C] bg-[#FAF9F6] px-6 py-3 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#FAF9F6]/80 ${FOCUS_RING}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#40916C] bg-[#FAF9F6] px-6 py-3 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#FAF9F6]/80 dark:border-[#52B788]/50 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:hover:bg-[#13221A] ${FOCUS_RING}`}
                   >
                     <span>Estimate a Quote</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -164,15 +175,15 @@ export default function ContactPage() {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/80 p-6 shadow-sm sm:p-8"
+                className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/80 p-6 shadow-sm dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8"
               >
                 <h2
                   style={HEADING_FONT}
-                  className="text-2xl font-bold text-[#1B4332]"
+                  className="text-2xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                 >
                   Send Us a Message
                 </h2>
-                <p className="mt-1.5 text-sm text-[#1E293B]/75">
+                <p className="mt-1.5 text-sm text-[#1E293B]/75 dark:text-[#C5D6CB]">
                   Tell us how we can help—we typically respond the same business
                   day.
                 </p>
@@ -181,7 +192,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Full Name *
                     </label>
@@ -199,7 +210,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Email Address *
                     </label>
@@ -217,7 +228,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="contact-phone"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Phone Number
                     </label>
@@ -234,7 +245,7 @@ export default function ContactPage() {
                   <div>
                     <label
                       htmlFor="contact-topic"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Topic
                     </label>
@@ -255,7 +266,7 @@ export default function ContactPage() {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="contact-message"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Message *
                     </label>
@@ -272,12 +283,12 @@ export default function ContactPage() {
                 </div>
 
                 <div className="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                  <p className="text-xs text-[#1E293B]/65">
+                  <p className="text-xs text-[#1E293B]/65 dark:text-[#C5D6CB]/80">
                     We respect your privacy and never share your contact details.
                   </p>
                   <button
                     type="submit"
-                    className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-7 py-3 text-sm font-semibold text-[#FAF9F6] shadow-sm transition-colors hover:bg-[#40916C] ${FOCUS_RING}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-7 py-3 text-sm font-semibold text-[#FAF9F6] shadow-sm transition-colors hover:bg-[#40916C] dark:bg-[#40916C] dark:hover:bg-[#52B788] ${FOCUS_RING}`}
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>Send Message</span>
@@ -289,7 +300,17 @@ export default function ContactPage() {
 
           {/* Business Details Sidebar */}
           <aside className="space-y-6 lg:col-span-5">
-            <div className="rounded-3xl bg-[#1B4332] p-7 text-[#FAF9F6] shadow-md sm:p-8">
+            <FadeIn>
+              <EcoVisualFrame
+                src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80"
+                alt="GreenSprout Eco Cleaning Minneapolis office and scheduling workspace"
+                ratio="wide"
+                priority
+                sizes="(max-width: 1024px) 100vw, 40vw"
+              />
+            </FadeIn>
+
+            <div className="rounded-3xl bg-[#1B4332] p-7 text-[#FAF9F6] shadow-md dark:border dark:border-[#52B788]/25 dark:bg-[#162C21] sm:p-8">
               <div className="flex items-center gap-3 border-b border-[#FAF9F6]/15 pb-5">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#40916C] text-[#FAF9F6]">
                   <Sprout className="h-5 w-5" aria-hidden="true" />
@@ -396,14 +417,14 @@ export default function ContactPage() {
             </div>
 
             {/* Quick Action Card */}
-            <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-6">
+            <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-6 dark:border-[#52B788]/20 dark:bg-[#16261D]">
               <h3
                 style={HEADING_FONT}
-                className="text-lg font-bold text-[#1B4332]"
+                className="text-lg font-bold text-[#1B4332] dark:text-[#E8F3EC]"
               >
                 Ready to Schedule Right Away?
               </h3>
-              <p className="mt-1.5 text-sm text-[#1E293B]/80">
+              <p className="mt-1.5 text-sm text-[#1E293B]/80 dark:text-[#C5D6CB]">
                 Use our instant quote estimator or pick an arrival window
                 online.
               </p>
@@ -417,7 +438,7 @@ export default function ContactPage() {
                 </Link>
                 <Link
                   href="/book"
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#40916C] bg-[#FAF9F6] px-4 py-2.5 text-xs font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] ${FOCUS_RING}`}
+                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#40916C] bg-[#FAF9F6] px-4 py-2.5 text-xs font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] dark:border-[#52B788]/50 dark:bg-[#0F1A14] dark:text-[#E8F3EC] ${FOCUS_RING}`}
                 >
                   <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Book Now</span>
@@ -428,5 +449,6 @@ export default function ContactPage() {
         </div>
       </section>
     </div>
+    </MotionConfig>
   );
 }

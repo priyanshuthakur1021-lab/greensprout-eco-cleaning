@@ -68,7 +68,7 @@ function FooterLinkList({ title, links }) {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#40916C]/30 bg-[#1B4332] text-[#FAF9F6]">
+    <footer className="border-t border-[#40916C]/30 bg-[#1B4332] text-[#FAF9F6] dark:border-[#52B788]/25 dark:bg-[#09120D]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Summary */}
@@ -144,9 +144,15 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#FAF9F6]/15 pt-6 text-center text-xs text-[#FAF9F6]/75 sm:flex-row sm:text-left">
           <p>© 2026 GreenSprout Eco Cleaning. All rights reserved.</p>
-          <p className="text-[#FAF9F6]/65">
-            Serving Minneapolis &amp; surrounding neighborhoods
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[#FAF9F6]/65 sm:justify-end">
+            <span>Serving Minneapolis &amp; surrounding neighborhoods</span>
+            <Link
+              href="/analytics"
+              className={`rounded text-[#FAF9F6]/70 underline decoration-[#40916C]/60 underline-offset-4 transition-colors hover:text-[#FAF9F6] ${FOCUS_RING}`}
+            >
+              Sample Analytics
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

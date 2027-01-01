@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Building2,
@@ -16,8 +17,14 @@ import {
   Phone,
   RotateCcw,
   Sprout,
+  Tag,
 } from "lucide-react";
-import { BUSINESS_INFO, FREQUENCIES, SERVICES } from "@/data/cleaningData";
+import {
+  BUSINESS_INFO,
+  FREQUENCIES,
+  OFFERS,
+  SERVICES,
+} from "@/data/cleaningData";
 
 const TIME_WINDOWS = [
   {
@@ -59,16 +66,45 @@ const HEADING_FONT = {
 };
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6]";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#40916C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF9F6] dark:focus-visible:ring-[#52B788] dark:focus-visible:ring-offset-[#0F1A14]";
 
 const INPUT_CLASS =
-  "mt-1.5 w-full rounded-xl border border-[#1B4332]/20 bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1E293B] placeholder:text-[#1E293B]/45 focus:border-[#40916C] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30";
+  "mt-1.5 w-full rounded-xl border border-[#1B4332]/20 bg-[#FAF9F6] px-4 py-2.5 text-sm text-[#1E293B] placeholder:text-[#1E293B]/45 focus:border-[#40916C] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30 dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:placeholder:text-[#9DB5A6] dark:focus:border-[#52B788]";
 
-export default function BookPage() {
+let bookingSequence = 482200;
+
+function nextBookingReference() {
+  bookingSequence += 1;
+  return `GSB-${bookingSequence}`;
+}
+
+function resolveServiceId(param) {
+  if (!param) return SERVICES[0].id;
+  const matched = SERVICES.find((s) => s.id === param || s.slug === param);
+  return matched ? matched.id : SERVICES[0].id;
+}
+
+function resolveFrequencyId(param) {
+  if (!param) return FREQUENCIES[2].id;
+  const matched = FREQUENCIES.find((f) => f.id === param);
+  return matched ? matched.id : FREQUENCIES[2].id;
+}
+
+function BookingFlow() {
+  const searchParams = useSearchParams();
+  const serviceParam = searchParams.get("service");
+  const frequencyParam = searchParams.get("frequency");
+  const promoParam = searchParams.get("promo");
+
   const [minDate] = useState(() => new Date().toISOString().split("T")[0]);
-  const [selectedServiceId, setSelectedServiceId] = useState(SERVICES[0].id);
-  const [selectedFrequencyId, setSelectedFrequencyId] = useState(
-    FREQUENCIES[2].id
+  const [selectedServiceId, setSelectedServiceId] = useState(() =>
+    resolveServiceId(serviceParam)
+  );
+  const [selectedFrequencyId, setSelectedFrequencyId] = useState(() =>
+    resolveFrequencyId(frequencyParam)
+  );
+  const [promoCode, setPromoCode] = useState(() =>
+    promoParam ? promoParam.trim().toUpperCase() : ""
   );
   const [preferredDate, setPreferredDate] = useState("");
   const [timeWindowId, setTimeWindowId] = useState(TIME_WINDOWS[0].id);
@@ -90,9 +126,31 @@ export default function BookPage() {
   const selectedTimeWindow =
     TIME_WINDOWS.find((t) => t.id === timeWindowId) || TIME_WINDOWS[0];
 
-  const estimatedStartRate = Math.round(
+  const afterFrequencyRate = Math.round(
     selectedService.startingPrice *
       (1 - selectedFrequency.discountPercent / 100)
+  );
+
+  const normalizedPromo = promoCode.trim().toUpperCase();
+  const matchedOffer = OFFERS.find((o) => o.code === normalizedPromo) || null;
+
+  let promoDiscountAmount = 0;
+  if (matchedOffer) {
+    if (matchedOffer.code === "SPROUT35") {
+      promoDiscountAmount = 35;
+    } else if (matchedOffer.code === "FRESHMOVE") {
+      promoDiscountAmount = 50;
+    } else if (
+      matchedOffer.code === "BIWEEKLY15" &&
+      selectedFrequency.id !== "bi-weekly"
+    ) {
+      promoDiscountAmount = Math.round(afterFrequencyRate * 0.15);
+    }
+  }
+
+  const estimatedStartRate = Math.max(
+    95,
+    afterFrequencyRate - promoDiscountAmount
   );
 
   const togglePreference = (pref) => {
@@ -108,9 +166,10 @@ export default function BookPage() {
   const handleSubmit = (event) => {
     event.preventDefault();
     setConfirmedBooking({
-      confirmationCode: `GSB-${String(Date.now()).slice(-6)}`,
+      confirmationCode: nextBookingReference(),
       service: selectedService,
       frequency: selectedFrequency,
+      matchedOffer,
       estimatedStartRate,
       preferredDate,
       timeWindow: selectedTimeWindow,
@@ -120,25 +179,25 @@ export default function BookPage() {
   };
 
   return (
-    <div className="flex-1 bg-[#FAF9F6] text-[#1E293B]">
+    <div className="flex-1 bg-[#FAF9F6] text-[#1E293B] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
       {/* Page Header */}
-      <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-12 sm:py-16">
+      <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-12 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332]">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#52B788]">
               <CalendarCheck
-                className="h-3.5 w-3.5 text-[#40916C]"
+                className="h-3.5 w-3.5 text-[#40916C] dark:text-[#52B788]"
                 aria-hidden="true"
               />
               <span>Online Scheduling</span>
             </p>
             <h1
               style={HEADING_FONT}
-              className="mt-4 text-4xl font-extrabold tracking-tight text-[#1B4332] sm:text-5xl"
+              className="mt-4 text-4xl font-extrabold tracking-tight text-[#1B4332] dark:text-[#E8F3EC] sm:text-5xl"
             >
               Book Your GreenSprout Eco Cleaning
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[#1E293B]/80 sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[#1E293B]/80 dark:text-[#C5D6CB] sm:text-lg">
               Reserve your preferred Minneapolis arrival window in minutes. All
               visits include plant-powered products, HEPA filtration, and our
               24-hour Sparkle Promise.
@@ -150,28 +209,28 @@ export default function BookPage() {
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {confirmedBooking ? (
-            <div className="mx-auto max-w-3xl rounded-3xl border border-[#40916C]/30 bg-[#F1F5F2] p-7 shadow-sm sm:p-10">
+            <div className="mx-auto max-w-3xl rounded-3xl border border-[#40916C]/30 bg-[#F1F5F2] p-7 shadow-sm dark:border-[#52B788]/30 dark:bg-[#16261D] sm:p-10">
               <div className="flex items-start gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FAF9F6]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1B4332] text-[#FAF9F6] dark:bg-[#40916C]">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#40916C]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#40916C] dark:text-[#52B788]">
                     Booking Request Confirmed •{" "}
                     {confirmedBooking.confirmationCode}
                   </p>
                   <h2
                     style={HEADING_FONT}
-                    className="mt-1 text-2xl font-bold text-[#1B4332] sm:text-3xl"
+                    className="mt-1 text-2xl font-bold text-[#1B4332] dark:text-[#E8F3EC] sm:text-3xl"
                   >
                     We Have Reserved Your Request,{" "}
                     {confirmedBooking.details.fullName}!
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#1E293B]/80">
+                  <p className="mt-2 text-sm leading-relaxed text-[#1E293B]/80 dark:text-[#C5D6CB]">
                     {BUSINESS_INFO.contactPerson} and our Minneapolis dispatch
                     team will send your calendar confirmation and crew arrival
                     notice to{" "}
-                    <span className="font-semibold text-[#1B4332]">
+                    <span className="font-semibold text-[#1B4332] dark:text-[#E8F3EC]">
                       {confirmedBooking.details.email}
                     </span>
                     .
@@ -179,57 +238,62 @@ export default function BookPage() {
                 </div>
               </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-4 rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] p-6 sm:grid-cols-2">
+              <div className="mt-8 grid grid-cols-1 gap-4 rounded-2xl border border-[#1B4332]/10 bg-[#FAF9F6] p-6 dark:border-[#52B788]/20 dark:bg-[#13221A] sm:grid-cols-2">
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                     Service &amp; Plan
                   </span>
-                  <p className="mt-1 text-sm font-bold text-[#1B4332]">
+                  <p className="mt-1 text-sm font-bold text-[#1B4332] dark:text-[#E8F3EC]">
                     {confirmedBooking.service.title}
                   </p>
-                  <p className="text-xs text-[#40916C] font-medium">
+                  <p className="text-xs font-medium text-[#40916C] dark:text-[#52B788]">
                     {confirmedBooking.frequency.label} •{" "}
                     {confirmedBooking.frequency.savingsBadge}
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                     Preferred Schedule
                   </span>
-                  <p className="mt-1 text-sm font-bold text-[#1B4332]">
+                  <p className="mt-1 text-sm font-bold text-[#1B4332] dark:text-[#E8F3EC]">
                     {confirmedBooking.preferredDate}
                   </p>
-                  <p className="text-xs text-[#1E293B]/75">
+                  <p className="text-xs text-[#1E293B]/75 dark:text-[#C5D6CB]">
                     {confirmedBooking.timeWindow.label} (
                     {confirmedBooking.timeWindow.hours})
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                     Minneapolis Address
                   </span>
-                  <p className="mt-1 text-sm font-bold text-[#1B4332]">
+                  <p className="mt-1 text-sm font-bold text-[#1B4332] dark:text-[#E8F3EC]">
                     {confirmedBooking.details.streetAddress}
                   </p>
-                  <p className="text-xs text-[#1E293B]/75">
+                  <p className="text-xs text-[#1E293B]/75 dark:text-[#C5D6CB]">
                     {confirmedBooking.details.neighborhood}
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                     Estimated Starting Rate
                   </span>
                   <p
                     style={HEADING_FONT}
-                    className="mt-1 text-lg font-extrabold text-[#1B4332]"
+                    className="mt-1 text-lg font-extrabold text-[#1B4332] dark:text-[#E8F3EC]"
                   >
                     From ${confirmedBooking.estimatedStartRate}
                   </p>
+                  {confirmedBooking.matchedOffer && (
+                    <p className="mt-0.5 text-xs font-semibold text-[#D97706]">
+                      Promo applied: {confirmedBooking.matchedOffer.code}
+                    </p>
+                  )}
                 </div>
                 {(confirmedBooking.preferences.length > 0 ||
                   confirmedBooking.details.notes) && (
-                  <div className="border-t border-[#1B4332]/10 pt-4 sm:col-span-2">
-                    <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60">
+                  <div className="border-t border-[#1B4332]/10 pt-4 dark:border-[#52B788]/20 sm:col-span-2">
+                    <span className="text-xs font-medium uppercase tracking-wider text-[#1E293B]/60 dark:text-[#C5D6CB]/75">
                       Pet &amp; Eco Notes
                     </span>
                     {confirmedBooking.preferences.length > 0 && (
@@ -237,7 +301,7 @@ export default function BookPage() {
                         {confirmedBooking.preferences.map((pref) => (
                           <span
                             key={pref}
-                            className="rounded-full bg-[#40916C]/15 px-3 py-1 text-xs font-semibold text-[#1B4332]"
+                            className="rounded-full bg-[#40916C]/15 px-3 py-1 text-xs font-semibold text-[#1B4332] dark:bg-[#52B788]/20 dark:text-[#E8F3EC]"
                           >
                             {pref}
                           </span>
@@ -245,7 +309,7 @@ export default function BookPage() {
                       </div>
                     )}
                     {confirmedBooking.details.notes && (
-                      <p className="mt-2 text-xs text-[#1E293B]/80">
+                      <p className="mt-2 text-xs text-[#1E293B]/80 dark:text-[#C5D6CB]">
                         {confirmedBooking.details.notes}
                       </p>
                     )}
@@ -256,7 +320,7 @@ export default function BookPage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/services"
-                  className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-6 py-3 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#40916C] ${FOCUS_RING}`}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full bg-[#1B4332] px-6 py-3 text-sm font-semibold text-[#FAF9F6] transition-colors hover:bg-[#40916C] dark:bg-[#40916C] dark:hover:bg-[#52B788] ${FOCUS_RING}`}
                 >
                   <span>View Service Checklists</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -264,7 +328,7 @@ export default function BookPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmedBooking(null)}
-                  className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#40916C] bg-[#FAF9F6] px-6 py-3 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#FAF9F6]/80 ${FOCUS_RING}`}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#40916C] bg-[#FAF9F6] px-6 py-3 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-[#FAF9F6]/80 dark:border-[#52B788]/50 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:hover:bg-[#13221A] ${FOCUS_RING}`}
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Book Another Visit</span>
@@ -278,11 +342,11 @@ export default function BookPage() {
             >
               {/* Booking Form Steps */}
               <div className="space-y-8 lg:col-span-8">
-                {/* Service & Frequency */}
-                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 sm:p-8">
+                {/* Service, Frequency & Promo */}
+                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8">
                   <h2
                     style={HEADING_FONT}
-                    className="text-xl font-bold text-[#1B4332]"
+                    className="text-xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                   >
                     1. Select Service &amp; Frequency
                   </h2>
@@ -301,29 +365,29 @@ export default function BookPage() {
                           aria-pressed={isSelected}
                           className={`rounded-2xl border p-4 text-left transition-all ${
                             isSelected
-                              ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30"
-                              : "border-[#1B4332]/10 bg-[#FAF9F6]/80 hover:border-[#40916C]"
+                              ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30 dark:border-[#52B788] dark:bg-[#13221A] dark:ring-[#52B788]/30"
+                              : "border-[#1B4332]/10 bg-[#FAF9F6]/80 hover:border-[#40916C] dark:border-[#52B788]/20 dark:bg-[#0F1A14]/70 dark:hover:border-[#52B788]"
                           } ${FOCUS_RING}`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#40916C]">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#40916C] dark:text-[#52B788]">
                               <CategoryIcon
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
                               <span>{service.category}</span>
                             </span>
-                            <span className="text-xs font-bold text-[#1B4332]">
+                            <span className="text-xs font-bold text-[#1B4332] dark:text-[#E8F3EC]">
                               From ${service.startingPrice}
                             </span>
                           </div>
                           <p
                             style={HEADING_FONT}
-                            className="mt-2 text-base font-bold text-[#1B4332]"
+                            className="mt-2 text-base font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                           >
                             {service.title}
                           </p>
-                          <p className="mt-1 text-xs text-[#1E293B]/70">
+                          <p className="mt-1 text-xs text-[#1E293B]/70 dark:text-[#C5D6CB]">
                             {service.duration}
                           </p>
                         </button>
@@ -331,8 +395,8 @@ export default function BookPage() {
                     })}
                   </div>
 
-                  <div className="mt-6 border-t border-[#1B4332]/10 pt-5">
-                    <p className="text-sm font-semibold text-[#1B4332]">
+                  <div className="mt-6 border-t border-[#1B4332]/10 pt-5 dark:border-[#52B788]/20">
+                    <p className="text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]">
                       Cleaning Frequency
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -346,22 +410,22 @@ export default function BookPage() {
                             aria-pressed={isSelected}
                             className={`rounded-2xl border p-3.5 text-left transition-all ${
                               isSelected
-                                ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30"
-                                : "border-[#1B4332]/10 bg-[#FAF9F6]/80 hover:border-[#40916C]"
+                                ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30 dark:border-[#52B788] dark:bg-[#13221A] dark:ring-[#52B788]/30"
+                                : "border-[#1B4332]/10 bg-[#FAF9F6]/80 hover:border-[#40916C] dark:border-[#52B788]/20 dark:bg-[#0F1A14]/70 dark:hover:border-[#52B788]"
                             } ${FOCUS_RING}`}
                           >
                             <span
                               className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                 freq.discountPercent > 0
                                   ? "bg-[#D97706]/15 text-[#D97706]"
-                                  : "bg-[#1B4332]/10 text-[#1B4332]"
+                                  : "bg-[#1B4332]/10 text-[#1B4332] dark:bg-[#52B788]/15 dark:text-[#C5D6CB]"
                               }`}
                             >
                               {freq.savingsBadge}
                             </span>
                             <p
                               style={HEADING_FONT}
-                              className="mt-2 text-sm font-bold text-[#1B4332]"
+                              className="mt-2 text-sm font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                             >
                               {freq.label}
                             </p>
@@ -370,13 +434,62 @@ export default function BookPage() {
                       })}
                     </div>
                   </div>
+
+                  {/* Optional Promo Code */}
+                  <div className="mt-6 border-t border-[#1B4332]/10 pt-5 dark:border-[#52B788]/20">
+                    <label
+                      htmlFor="book-promo-code"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
+                    >
+                      Optional Promo Code
+                    </label>
+                    <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                      <input
+                        id="book-promo-code"
+                        type="text"
+                        value={promoCode}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        placeholder="Enter code (e.g. SPROUT35)"
+                        className="w-full rounded-xl border border-[#1B4332]/20 bg-[#FAF9F6] px-4 py-2.5 font-mono text-sm uppercase text-[#1E293B] placeholder:font-sans placeholder:normal-case placeholder:text-[#1E293B]/45 focus:border-[#40916C] focus:outline-none focus:ring-2 focus:ring-[#40916C]/30 dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:placeholder:text-[#9DB5A6] sm:max-w-xs"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        {OFFERS.map((offer) => (
+                          <button
+                            key={offer.id}
+                            type="button"
+                            onClick={() => setPromoCode(offer.code)}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#40916C]/40 bg-[#FAF9F6] px-3 py-1 text-xs font-semibold text-[#1B4332] transition-colors hover:bg-[#40916C]/15 dark:border-[#52B788]/40 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:hover:bg-[#52B788]/20"
+                          >
+                            <Tag
+                              className="h-3 w-3 text-[#D97706]"
+                              aria-hidden="true"
+                            />
+                            <span>{offer.code}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {promoCode.trim() && (
+                      <p
+                        className={`mt-2 text-xs font-medium ${
+                          matchedOffer
+                            ? "text-[#40916C] dark:text-[#52B788]"
+                            : "text-[#D97706]"
+                        }`}
+                      >
+                        {matchedOffer
+                          ? `Applied ${matchedOffer.title} (${matchedOffer.discount}).`
+                          : "Code not recognized—check our Offers page for active Minneapolis codes."}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Date & Time Window */}
-                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 sm:p-8">
+                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8">
                   <h2
                     style={HEADING_FONT}
-                    className="text-xl font-bold text-[#1B4332]"
+                    className="text-xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                   >
                     2. Preferred Date &amp; Arrival Window
                   </h2>
@@ -385,7 +498,7 @@ export default function BookPage() {
                     <div className="sm:col-span-5">
                       <label
                         htmlFor="book-date"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Preferred Date *
                       </label>
@@ -401,7 +514,7 @@ export default function BookPage() {
                     </div>
 
                     <div className="sm:col-span-7">
-                      <span className="block text-sm font-semibold text-[#1B4332]">
+                      <span className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]">
                         Arrival Window
                       </span>
                       <div className="mt-1.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -415,14 +528,14 @@ export default function BookPage() {
                               aria-pressed={isSelected}
                               className={`rounded-xl border p-3 text-left transition-all ${
                                 isSelected
-                                  ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30"
-                                  : "border-[#1B4332]/15 bg-[#FAF9F6]/80 hover:border-[#40916C]"
+                                  ? "border-[#1B4332] bg-[#FAF9F6] ring-2 ring-[#40916C]/30 dark:border-[#52B788] dark:bg-[#13221A] dark:ring-[#52B788]/30"
+                                  : "border-[#1B4332]/15 bg-[#FAF9F6]/80 hover:border-[#40916C] dark:border-[#52B788]/20 dark:bg-[#0F1A14]/70 dark:hover:border-[#52B788]"
                               } ${FOCUS_RING}`}
                             >
-                              <p className="text-xs font-bold text-[#1B4332]">
+                              <p className="text-xs font-bold text-[#1B4332] dark:text-[#E8F3EC]">
                                 {slot.label}
                               </p>
-                              <p className="mt-0.5 text-[11px] text-[#1E293B]/70">
+                              <p className="mt-0.5 text-[11px] text-[#1E293B]/70 dark:text-[#C5D6CB]">
                                 {slot.hours}
                               </p>
                             </button>
@@ -434,10 +547,10 @@ export default function BookPage() {
                 </div>
 
                 {/* Minneapolis Address & Contact */}
-                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 sm:p-8">
+                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8">
                   <h2
                     style={HEADING_FONT}
-                    className="text-xl font-bold text-[#1B4332]"
+                    className="text-xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                   >
                     3. Minneapolis Address &amp; Contact Info
                   </h2>
@@ -446,7 +559,7 @@ export default function BookPage() {
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="book-address"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Street Address *
                       </label>
@@ -464,7 +577,7 @@ export default function BookPage() {
                     <div>
                       <label
                         htmlFor="book-neighborhood"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Minneapolis Neighborhood *
                       </label>
@@ -485,7 +598,7 @@ export default function BookPage() {
                     <div>
                       <label
                         htmlFor="book-name"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Full Name *
                       </label>
@@ -503,7 +616,7 @@ export default function BookPage() {
                     <div>
                       <label
                         htmlFor="book-email"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Email Address *
                       </label>
@@ -521,7 +634,7 @@ export default function BookPage() {
                     <div>
                       <label
                         htmlFor="book-phone"
-                        className="block text-sm font-semibold text-[#1B4332]"
+                        className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                       >
                         Phone Number *
                       </label>
@@ -539,14 +652,14 @@ export default function BookPage() {
                 </div>
 
                 {/* Pet & Eco Notes */}
-                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 sm:p-8">
+                <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/70 p-6 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8">
                   <h2
                     style={HEADING_FONT}
-                    className="text-xl font-bold text-[#1B4332]"
+                    className="text-xl font-bold text-[#1B4332] dark:text-[#E8F3EC]"
                   >
                     4. Pet &amp; Eco Preferences
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#1E293B]/75">
+                  <p className="mt-1.5 text-sm text-[#1E293B]/75 dark:text-[#C5D6CB]">
                     Select any household preferences so your GreenSprout crew
                     arrives prepared.
                   </p>
@@ -562,8 +675,8 @@ export default function BookPage() {
                           aria-pressed={active}
                           className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                             active
-                              ? "border-[#1B4332] bg-[#1B4332] text-[#FAF9F6]"
-                              : "border-[#1B4332]/20 bg-[#FAF9F6] text-[#1B4332] hover:border-[#40916C]"
+                              ? "border-[#1B4332] bg-[#1B4332] text-[#FAF9F6] dark:border-[#52B788] dark:bg-[#52B788] dark:text-[#0F1A14]"
+                              : "border-[#1B4332]/20 bg-[#FAF9F6] text-[#1B4332] hover:border-[#40916C] dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#E8F3EC] dark:hover:border-[#52B788]"
                           } ${FOCUS_RING}`}
                         >
                           {active && (
@@ -578,7 +691,7 @@ export default function BookPage() {
                   <div className="mt-5">
                     <label
                       htmlFor="book-notes"
-                      className="block text-sm font-semibold text-[#1B4332]"
+                      className="block text-sm font-semibold text-[#1B4332] dark:text-[#E8F3EC]"
                     >
                       Additional Access, Pet, or Cleaning Notes
                     </label>
@@ -596,7 +709,7 @@ export default function BookPage() {
 
               {/* Live Booking Summary */}
               <aside className="lg:col-span-4">
-                <div className="sticky top-24 rounded-3xl border border-[#1B4332]/15 bg-[#1B4332] p-6 text-[#FAF9F6] shadow-md sm:p-7">
+                <div className="sticky top-24 rounded-3xl border border-[#1B4332]/15 bg-[#1B4332] p-6 text-[#FAF9F6] shadow-md dark:border-[#52B788]/25 dark:bg-[#162C21] sm:p-7">
                   <div className="flex items-center justify-between border-b border-[#FAF9F6]/15 pb-4">
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wider text-[#FAF9F6]/70">
@@ -628,6 +741,14 @@ export default function BookPage() {
                         {selectedFrequency.savingsBadge})
                       </dd>
                     </div>
+                    {matchedOffer && (
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-[#FAF9F6]/75">Promo Code</dt>
+                        <dd className="font-mono text-xs font-semibold text-[#D97706]">
+                          {matchedOffer.code} ({matchedOffer.discount})
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between gap-2">
                       <dt className="inline-flex items-center gap-1.5 text-[#FAF9F6]/75">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -660,7 +781,10 @@ export default function BookPage() {
                   {selectedPrefs.length > 0 && (
                     <div className="mt-5 border-t border-[#FAF9F6]/15 pt-4">
                       <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FAF9F6]/75">
-                        <PawPrint className="h-3.5 w-3.5 text-[#40916C]" aria-hidden="true" />
+                        <PawPrint
+                          className="h-3.5 w-3.5 text-[#40916C] dark:text-[#52B788]"
+                          aria-hidden="true"
+                        />
                         <span>Selected Eco / Pet Notes</span>
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -716,5 +840,19 @@ export default function BookPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function BookPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 bg-[#FAF9F6] px-4 py-20 text-center text-sm text-[#1B4332] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
+          Loading booking scheduler...
+        </div>
+      }
+    >
+      <BookingFlow />
+    </Suspense>
   );
 }

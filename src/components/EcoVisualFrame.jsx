@@ -29,7 +29,7 @@ export default function EcoVisualFrame({
       whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative w-full overflow-hidden rounded-2xl bg-[#F1F5F2] border border-[#1B4332]/10 ${ratioClass} ${className}`}
+      className={`group relative w-full overflow-hidden rounded-2xl border border-[#1B4332]/10 bg-[#F1F5F2] dark:border-[#52B788]/20 dark:bg-[#16261D] ${ratioClass} ${className}`}
     >
       <Image
         src={src}
