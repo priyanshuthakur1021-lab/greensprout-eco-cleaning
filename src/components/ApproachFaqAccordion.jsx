@@ -62,7 +62,7 @@ const HEADING_FONT = {
 
 export default function ApproachFaqAccordion() {
   const prefersReducedMotion = useReducedMotion();
-  const [openId, setOpenId] = useState(ACCORDION_ITEMS[0].id);
+  const [openId, setOpenId] = useState(null);
 
   const handleToggle = (id) => {
     setOpenId((current) => (current === id ? null : id));

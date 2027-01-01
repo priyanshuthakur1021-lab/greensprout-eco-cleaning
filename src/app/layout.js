@@ -1,7 +1,6 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import ScrollProgressBar from "@/components/ScrollProgressBar";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -47,7 +46,6 @@ export default function RootLayout({ children }) {
       <body
         className={`${inter.className} flex min-h-screen flex-col bg-[#FAF9F6] text-[#1E293B] transition-colors duration-200 dark:bg-[#0F1A14] dark:text-[#E8F3EC]`}
       >
-        <ScrollProgressBar />
         <Navbar />
         <main className="flex flex-1 flex-col">{children}</main>
         <Footer />
