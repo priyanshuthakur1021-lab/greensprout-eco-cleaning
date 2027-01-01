@@ -57,7 +57,7 @@ export default function OffersPage() {
     <div className="flex-1 bg-[#FAF9F6] text-[#1E293B] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
       {/* Page Hero */}
       <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-14 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:px-8">
           <HeroMount className="lg:col-span-7">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-[#D97706]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
               <Tag className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
@@ -104,8 +104,7 @@ export default function OffersPage() {
               sizes="(max-width: 1024px) 100vw, 42vw"
             />
             <p className="text-xs font-medium text-[#1B4332]/80 dark:text-[#C5D6CB]">
-              Lock in seasonal savings on deep resets, move-in/out bundles, and
-              recurring home plans.
+              Seasonal savings on deep resets, bundles, and recurring home plans.
             </p>
           </HeroMount>
         </div>
