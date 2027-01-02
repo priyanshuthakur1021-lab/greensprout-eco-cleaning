@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import EcoVisualFrame from "@/components/EcoVisualFrame";
-import { FadeIn, HeroMount } from "@/components/MotionStagger";
+import { HeroMount } from "@/components/MotionStagger";
 import { BUSINESS_INFO } from "@/data/cleaningData";
 
 let ticketSequence = 482300;
@@ -84,8 +84,8 @@ export default function ContactPage() {
     <div className="flex-1 bg-[#FAF9F6] text-[#1E293B] dark:bg-[#0F1A14] dark:text-[#E8F3EC]">
       {/* Page Header */}
       <section className="border-b border-[#1B4332]/10 bg-[#F1F5F2] py-12 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <HeroMount className="max-w-3xl">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-start lg:px-8">
+          <HeroMount className="lg:col-span-7">
             <p className="inline-flex items-center gap-1.5 rounded-full border border-[#40916C]/30 bg-[#FAF9F6] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B4332] dark:border-[#52B788]/30 dark:bg-[#0F1A14] dark:text-[#52B788]">
               <MessageSquare
                 className="h-3.5 w-3.5 text-[#40916C] dark:text-[#52B788]"
@@ -105,14 +105,25 @@ export default function ContactPage() {
               Reach out to {BUSINESS_INFO.contactPerson} and our local team.
             </p>
           </HeroMount>
+
+          <HeroMount delay={0.08} className="space-y-2.5 lg:col-span-5">
+            <EcoVisualFrame
+              src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80"
+              alt="GreenSprout Eco Cleaning Minneapolis office and scheduling workspace"
+              ratio="wide"
+              priority
+              sizes="(max-width: 1024px) 100vw, 42vw"
+            />
+          </HeroMount>
         </div>
       </section>
 
       {/* Main Content Grid */}
       <section className="py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Inquiry Form / Confirmation */}
-          <div className="lg:col-span-7">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+            {/* Inquiry Form / Confirmation */}
+            <div className="lg:col-span-7">
             {submittedInquiry ? (
               <div className="rounded-3xl border border-[#40916C]/30 bg-[#F1F5F2] p-7 shadow-sm dark:border-[#52B788]/30 dark:bg-[#16261D] sm:p-10">
                 <div className="flex items-start gap-4">
@@ -175,7 +186,7 @@ export default function ContactPage() {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/80 p-6 shadow-sm dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8"
+                className="flex h-full flex-col justify-between rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2]/80 p-6 shadow-sm dark:border-[#52B788]/20 dark:bg-[#16261D] sm:p-8"
               >
                 <h2
                   style={HEADING_FONT}
@@ -299,18 +310,8 @@ export default function ContactPage() {
           </div>
 
           {/* Business Details Sidebar */}
-          <aside className="space-y-6 lg:col-span-5">
-            <FadeIn>
-              <EcoVisualFrame
-                src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80"
-                alt="GreenSprout Eco Cleaning Minneapolis office and scheduling workspace"
-                ratio="wide"
-                priority
-                sizes="(max-width: 1024px) 100vw, 40vw"
-              />
-            </FadeIn>
-
-            <div className="rounded-3xl bg-[#1B4332] p-7 text-[#FAF9F6] shadow-md dark:border dark:border-[#52B788]/25 dark:bg-[#162C21] sm:p-8">
+          <aside className="lg:col-span-5">
+            <div className="flex h-full flex-col justify-between rounded-3xl bg-[#1B4332] p-7 text-[#FAF9F6] shadow-md dark:border dark:border-[#52B788]/25 dark:bg-[#162C21] sm:p-8">
               <div className="flex items-center gap-3 border-b border-[#FAF9F6]/15 pb-5">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#40916C] text-[#FAF9F6]">
                   <Sprout className="h-5 w-5" aria-hidden="true" />
@@ -415,9 +416,12 @@ export default function ContactPage() {
                 </p>
               </div>
             </div>
+          </aside>
+          </div>
 
-            {/* Quick Action Card */}
-            <div className="rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-6 dark:border-[#52B788]/20 dark:bg-[#16261D]">
+          {/* Full-Width Quick Action Banner */}
+          <div className="flex flex-col gap-4 rounded-3xl border border-[#1B4332]/10 bg-[#F1F5F2] p-6 dark:border-[#52B788]/20 dark:bg-[#16261D] sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div>
               <h3
                 style={HEADING_FONT}
                 className="text-lg font-bold text-[#1B4332] dark:text-[#E8F3EC]"
@@ -428,24 +432,24 @@ export default function ContactPage() {
                 Use our instant quote estimator or pick an arrival window
                 online.
               </p>
-              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                <Link
-                  href="/quote"
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#D97706] px-4 py-2.5 text-xs font-semibold text-[#FAF9F6] transition-opacity hover:opacity-90 ${FOCUS_RING}`}
-                >
-                  <span>Get a Quote</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/book"
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#40916C] bg-[#FAF9F6] px-4 py-2.5 text-xs font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] dark:border-[#52B788]/50 dark:bg-[#0F1A14] dark:text-[#E8F3EC] ${FOCUS_RING}`}
-                >
-                  <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Book Now</span>
-                </Link>
-              </div>
             </div>
-          </aside>
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+              <Link
+                href="/quote"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-[#D97706] px-6 py-3 text-xs font-semibold text-[#FAF9F6] transition-opacity hover:opacity-90 ${FOCUS_RING}`}
+              >
+                <span>Get a Quote</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/book"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-full border border-[#40916C] bg-[#FAF9F6] px-6 py-3 text-xs font-semibold text-[#1B4332] transition-colors hover:border-[#1B4332] dark:border-[#52B788]/50 dark:bg-[#0F1A14] dark:text-[#E8F3EC] ${FOCUS_RING}`}
+              >
+                <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Book Now</span>
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </div>
